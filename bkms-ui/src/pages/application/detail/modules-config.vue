@@ -110,7 +110,7 @@
           <TableColumn
             field="name"
             fixed="left"
-            label="实例名称"
+            :label="$t('实例名称')"
             min-width="150"
           >
             <template #default="{ row }">
@@ -140,7 +140,7 @@
 
           <TableColumn
             field="properties"
-            label="配置内容"
+            :label="$t('配置内容')"
             min-width="250"
           >
             <template #default="{ row }">

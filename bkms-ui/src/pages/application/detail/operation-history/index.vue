@@ -96,7 +96,7 @@
           <TableColumn
             field="resourceType"
             :filters="filterOptions.resourceType"
-            label="资源类型"
+            :label="$t('资源类型')"
             width="150"
           >
             <template #default="{ row }">
@@ -107,7 +107,7 @@
             field="operationType"
             :filters="filterOptions.operationType"
             :label="$t('操作类型')"
-            width="120"
+            :width="isEnglish ? 140 : 120"
           >
             <template #default="{ row }">
               <span>
@@ -143,7 +143,7 @@
             field="result"
             :filters="filterOptions.result"
             :label="$t('操作结果')"
-            width="120"
+            :width="isEnglish ? 140 : 120"
           >
             <template #default="{ row }">
               <span>{{ getResultDisplayName(row.result) }}</span>
@@ -207,6 +207,7 @@
   import { OperationAuditService } from '~/api/modules/v1';
   import { formatTimeByTimezone, mapKeys } from '~/common/util';
   import Layout from '~/components/skeleton/skeleton-layout';
+  import { useLanguage } from '~/composables/use-language';
   import { getOperationEnvDisplayName } from '~/composables/use-operation-audit';
   import useSearchFilter from '~/composables/use-search-filter';
   import { useSearchPlaceholder } from '~/composables/use-search-placeholder';
@@ -223,6 +224,7 @@
 
   // 引入国际化
   const { t } = useI18n();
+  const { isEnglish } = useLanguage();
   const { createPlaceholder } = useSearchPlaceholder();
   const spaceStore = useSpaceStore();
   const appDetailStore = useAppDetail();

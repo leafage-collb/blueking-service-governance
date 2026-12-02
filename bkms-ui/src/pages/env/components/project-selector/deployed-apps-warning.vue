@@ -35,7 +35,7 @@
       </div>
     </template>
     <div class="flex flex-col items-center text-[12px] text-[#4D4F56]">
-      <p class="h-[34px] w-full !text-start">
+      <p class="mb-[12px] w-full !text-start leading-[20px]">
         {{ tipsText }}
       </p>
       <DeployedAppsList

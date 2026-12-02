@@ -79,10 +79,14 @@
     >
       <template #title>
         <div class="grid grid-cols-2 gap-[18px] text-[12px] text-center leading-[22px]">
-          <div class="w-[52px] h-[22px] bg-[#1E3567] rounded-[2px]">
+          <div
+            class="justify-self-start inline-flex items-center justify-center w-fit min-w-[52px] h-[22px] px-[8px] whitespace-nowrap bg-[#1E3567] rounded-[2px]"
+          >
             {{ $t('操作前') }}
           </div>
-          <div class="w-[52px] h-[22px] bg-[#144628] rounded-[2px] text-[#3FC362]">
+          <div
+            class="justify-self-start inline-flex items-center justify-center w-fit min-w-[52px] h-[22px] px-[8px] whitespace-nowrap bg-[#144628] rounded-[2px] text-[#3FC362]"
+          >
             {{ $t('操作后') }}
           </div>
         </div>

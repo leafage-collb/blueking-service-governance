@@ -17,7 +17,7 @@
 -->
 
 <template>
-  <div class="flex flex-col h-full flex-nowrap">
+  <div :class="['flex flex-col h-full flex-nowrap', { 'is-english': isEnglish }]">
     <NoticeComponent
       :api-url="bkNoticeApiUrl"
       @show-alert-change="handleShowAlertChange"
@@ -96,6 +96,7 @@
   import { useRoute, useRouter } from 'vue-router';
   import ApplyPerm from '~/components/apply-perm.vue';
   import { useEventBus } from '~/composables/use-event-bus';
+  import { useLanguage } from '~/composables/use-language';
   import usePlatform from '~/composables/use-platform';
   import { useFrontendFeaturesStore } from '~/stores/frontend-features';
   import { useUserStore } from '~/stores/user';
@@ -107,6 +108,7 @@
   import '@blueking/notice-component/dist/style.css';
 
   const { t } = useI18n();
+  const { isEnglish } = useLanguage();
 
   // 路由信息
   const route = useRoute();
@@ -203,9 +205,15 @@
   });
 </script>
 <style lang="postcss" scoped>
-  :deep(.bk-navigation-title) {
+  /* 仅作用于顶栏 logo/空间选择区域；勿命中 left-right 侧栏 title，否则 flex-basis 会变成高度 */
+  :deep(.bk-navigation-header .bk-navigation-title) {
     flex: 0 0 360px;
   }
+
+  .is-english :deep(.bk-navigation-header .bk-navigation-title) {
+    flex: 0 0 390px;
+  }
+
   .bkms-active-nav {
     color: #fff;
   }
