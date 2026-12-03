@@ -126,3 +126,12 @@
 .bk-popover.bk-pop2-content.no-border-popover .bk-pop2-arrow {
   border: none !important;
 }
+
+/* 纵向表单必填星号默认绝对定位且 top: 0。标签换行后星号按末行水平位置贴到首行，英文长标签会错位。 */
+.bk-form-item--vertical.is-required .bk-form-label::after,
+.bk-form--vertical .bk-form-item.is-required .bk-form-label::after {
+  position: static;
+  display: inline;
+  width: auto;
+  margin-left: 4px;
+}

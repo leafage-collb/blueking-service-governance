@@ -21,7 +21,7 @@
     class="flex items-center border-[1px] border-[#C4C6CC] border-solid h-[32px] leading-[32px] text-[#4D4F56] bg-[#fff] min-w-[160px]"
   >
     <div
-      class="text-center bg-[#FAFBFD] text-center h-full border-r-[1px] border-solid border-[#C4C6CC]"
+      class="shrink-0 whitespace-nowrap bg-[#FAFBFD] h-full border-r-[1px] border-solid border-[#C4C6CC] px-[8px] text-center"
       :style="`min-width: ${keyWidth ? keyWidth : 0}px`"
     >
       {{ keyName }}
