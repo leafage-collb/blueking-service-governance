@@ -33,6 +33,7 @@ export const useFrontendFeaturesStore = defineStore('frontend-features', () => {
   let pendingRequest: null | Promise<FrontendFeaturesOutput | null> = null;
 
   const polarisWorkspaceAccessPoint = ref(false);
+  const enableWorkspaceClusterToken = ref(false);
   const enableMultiTenantMode = ref(false);
   const enableIndependentBkRepo = ref(false);
   const enableWeTerm = ref(false);
@@ -44,6 +45,7 @@ export const useFrontendFeaturesStore = defineStore('frontend-features', () => {
 
   function apply(features?: FrontendFeaturesOutput) {
     polarisWorkspaceAccessPoint.value = !!features?.polarisWorkspaceAccessPoint;
+    enableWorkspaceClusterToken.value = !!features?.enableWorkspaceClusterToken;
     enableMultiTenantMode.value = !!features?.enableMultiTenantMode;
     enableIndependentBkRepo.value = !!features?.enableIndependentBkRepo;
     enableWeTerm.value = !!features?.enableWeTerm;
@@ -82,6 +84,7 @@ export const useFrontendFeaturesStore = defineStore('frontend-features', () => {
     enableGoProxyBuildArgsTips,
     getFrontendFeatures,
     polarisWorkspaceAccessPoint,
+    enableWorkspaceClusterToken,
     enableMultiTenantMode,
     enableIndependentBkRepo,
     enableWeTerm,
