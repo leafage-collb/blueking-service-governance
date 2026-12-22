@@ -3,7 +3,90 @@
 // 来源：apps/bkms-server/docs/apis/swagger.json
 // 模块：builds
 
+export interface ListBuildConfigsRequest {
+  /**
+   * 应用 ID
+   */
+  appID: string;
+}
+
 export type UpdateBuildConfigRequest = UpdateBuildConfigInput & {
+  /**
+   * 应用 ID
+   */
+  appID: string;
+};
+
+export type CreateBuildConfigRequest = SaveBuildConfigInput & {
+  /**
+   * 应用 ID
+   */
+  appID: string;
+};
+
+export interface GetBuildConfigRequest {
+  /**
+   * 应用 ID
+   */
+  appID: string;
+  /**
+   * 构建配置 ID
+   */
+  configID: string;
+}
+
+export type UpdateBuildConfigContentRequest = SaveBuildConfigInput & {
+  /**
+   * 应用 ID
+   */
+  appID: string;
+  /**
+   * 构建配置 ID
+   */
+  configID: string;
+};
+
+export interface DeleteBuildConfigRequest {
+  /**
+   * 应用 ID
+   */
+  appID: string;
+  /**
+   * 构建配置 ID
+   */
+  configID: string;
+}
+
+export type CloneBuildConfigRequest = CloneBuildConfigInput & {
+  /**
+   * 应用 ID
+   */
+  appID: string;
+  /**
+   * 被克隆的构建配置 ID
+   */
+  configID: string;
+};
+
+export interface SetDefaultBuildConfigRequest {
+  /**
+   * 应用 ID
+   */
+  appID: string;
+  /**
+   * 构建配置 ID
+   */
+  configID: string;
+}
+
+export interface GetBuildSourceRequest {
+  /**
+   * 应用 ID
+   */
+  appID: string;
+}
+
+export type UpdateBuildSourceRequest = UpdateBuildSourceInput & {
   /**
    * 应用 ID
    */
@@ -77,6 +160,13 @@ export interface GetRecommendedImageTagRequest {
   branch?: string;
 }
 
+export interface ListBuildConfigsOutput {
+  /**
+   * 构建配置列表
+   */
+  data?: BuildConfigDetailOutputObj[];
+}
+
 export interface UpdateBuildConfigInput {
   /**
    * 代码仓库构建配置
@@ -105,6 +195,49 @@ export interface UpdateBuildConfigOutput {
    * 构建配置详情
    */
   data?: BuildConfigOutputObj;
+}
+
+export interface SaveBuildConfigInput {
+  /**
+   * 构建选项
+   */
+  codeRepo?: RepositoryBuildOptionsInput;
+  /**
+   * 配置名称（未删除间唯一，最长 32）
+   */
+  name: string;
+  /**
+   * 镜像 Tag 配置
+   */
+  tagConfig?: TagConfigInput;
+}
+
+export interface BuildConfigOutput {
+  /**
+   * 构建配置详情
+   */
+  data?: BuildConfigDetailOutputObj;
+}
+
+export interface CloneBuildConfigInput {
+  /**
+   * 新配置名称（未删除间唯一，最长 32）
+   */
+  name: string;
+}
+
+export interface BuildSourceOutput {
+  /**
+   * 构建来源
+   */
+  data?: BuildSourceOutputObj;
+}
+
+export interface UpdateBuildSourceInput {
+  /**
+   * 代码库
+   */
+  codeRepo: CodeRepoInput;
 }
 
 export interface ListBuildRecordsOutput {
@@ -225,7 +358,79 @@ export interface PaginatedBuildRecordOutputObjs {
   results?: BuildRecordOutputObj[];
 }
 
-export interface BuildConfigOutputObj {
+export interface CodeRepoInput {
+  /**
+   * 仓库密码，仅 bare_git 代码源使用，账号不变时不传则沿用已保存的
+   */
+  password?: string;
+  /**
+   * 代码库别名，仅 bkci_git 代码源使用
+   */
+  repoAlias?: string;
+  /**
+   * 代码仓库地址
+   */
+  repoURL: string;
+  /**
+   * 代码源名称，取值见 code-repositories/source-providers 接口
+   */
+  type: string;
+  /**
+   * 仓库账号，仅 bare_git 代码源使用，公开仓库不填
+   */
+  username?: string;
+}
+
+export interface BuildSourceOutputObj {
+  /**
+   * 应用 ID
+   */
+  appID?: string;
+  /**
+   * 代码库，仅代码仓库来源返回
+   */
+  codeRepo?: CodeRepoOutputObj;
+  /**
+   * 默认构建配置 ID
+   */
+  defaultConfigID?: string;
+  /**
+   * 流水线，仅流水线来源返回
+   */
+  pipeline?: PipelineOutputObj;
+  /**
+   * 构建来源
+   */
+  sourceType?: string;
+  /**
+   * 更新时间
+   */
+  updatedAt?: string;
+}
+
+export interface CodeRepoOutputObj {
+  /**
+   * 蓝盾侧仓库别名
+   */
+  repoAlias?: string;
+  /**
+   * 代码仓库地址
+   */
+  repoURL?: string;
+  /**
+   * 代码源名称
+   */
+  type?: string;
+}
+
+export interface PipelineOutputObj {
+  /**
+   * 蓝盾流水线 ID
+   */
+  pipelineID?: string;
+}
+
+export interface BuildConfigDetailOutputObj {
   /**
    * 应用 ID
    */
@@ -239,9 +444,29 @@ export interface BuildConfigOutputObj {
    */
   createdAt?: string;
   /**
+   * 创建人（迁移配置可为空）
+   */
+  creator?: string;
+  /**
+   * 构建配置 ID
+   */
+  id?: string;
+  /**
    * 镜像仓库配置
    */
   image?: ImageBuildConfigOutputObj;
+  /**
+   * 是否为默认配置
+   */
+  isDefault?: boolean;
+  /**
+   * 配置名称
+   */
+  name?: string;
+  /**
+   * 蓝盾流水线配置
+   */
+  pipeline?: PipelineConfigOutputObj;
   /**
    * 实际执行的流水线类型
    */
@@ -258,6 +483,10 @@ export interface BuildConfigOutputObj {
    * 更新时间
    */
   updatedAt?: string;
+  /**
+   * 最近一次修改人（迁移配置可为空）
+   */
+  updater?: string;
 }
 
 export interface RepositoryBuildConfigOutputObj {
@@ -308,6 +537,17 @@ export interface ImageBuildConfigOutputObj {
    * 镜像仓库用户名
    */
   username?: string;
+}
+
+export interface PipelineConfigOutputObj {
+  /**
+   * 流水线额外参数
+   */
+  params?: Record<string, string>;
+  /**
+   * 蓝盾流水线 ID
+   */
+  pipelineID?: string;
 }
 
 export interface TagConfigOutput {
@@ -378,7 +618,7 @@ export interface BuildCommandsOutputObj {
   start?: string;
 }
 
-export interface RepositoryBuildConfigInput {
+export interface RepositoryBuildOptionsInput {
   /**
    * 默认构建分支
    */
@@ -396,59 +636,13 @@ export interface RepositoryBuildConfigInput {
    */
   imageBuildMode?: "platform" | "repositoryDockerfile";
   /**
-   * 仓库密码，仅 bare_git 代码源使用，账号不变时不传则沿用已保存的
-   */
-  password?: string;
-  /**
    * PlatformBuildConfig 平台通用构建配置，仅 imageBuildMode=platform 时有效；Dockerfile 是流水线内部中间产物
    */
   platformBuildConfig?: PlatformBuildConfigInput;
   /**
-   * 代码库别名，仅 bkci_git 代码源使用
-   */
-  repoAlias?: string;
-  /**
-   * 代码仓库地址
-   */
-  repoURL: string;
-  /**
    * 构建目录，空表示仓库根目录；非空时必须是仓库内相对路径，不能以 / 开头，也不能包含 .. 路径段
    */
   sourceDir?: string;
-  /**
-   * 代码源名称，取值见 code-repositories/source-providers 接口
-   */
-  type: string;
-  /**
-   * 仓库账号，仅 bare_git 代码源使用，公开仓库不填
-   */
-  username?: string;
-}
-
-export interface ImageBuildConfigInput {
-  /**
-   * 镜像名称，不包含 Tag
-   */
-  name: string;
-  /**
-   * 镜像仓库密码
-   */
-  password?: string;
-  /**
-   * 镜像仓库用户名
-   */
-  username?: string;
-}
-
-export interface PipelineBuildConfigInput {
-  /**
-   * 流水线额外参数
-   */
-  params?: Record<string, string>;
-  /**
-   * 蓝盾流水线 ID
-   */
-  pipelineID: string;
 }
 
 export interface TagConfigInput {
@@ -522,4 +716,116 @@ export interface BuildCommandsInput {
    * 启动命令。留空时镜像入口为 /app/<镜像名>；填写后入口为 shell 形式
    */
   start?: string;
+}
+
+export interface BuildConfigOutputObj {
+  /**
+   * 应用 ID
+   */
+  appID?: string;
+  /**
+   * 代码仓库构建配置
+   */
+  codeRepo?: RepositoryBuildConfigOutputObj;
+  /**
+   * 创建时间
+   */
+  createdAt?: string;
+  /**
+   * 镜像仓库配置
+   */
+  image?: ImageBuildConfigOutputObj;
+  /**
+   * 蓝盾流水线配置
+   */
+  pipeline?: PipelineConfigOutputObj;
+  /**
+   * 实际执行的流水线类型
+   */
+  pipelineType?: string;
+  /**
+   * 构建来源
+   */
+  sourceType?: string;
+  /**
+   * 镜像 Tag 配置
+   */
+  tagConfig?: TagConfigOutput;
+  /**
+   * 更新时间
+   */
+  updatedAt?: string;
+}
+
+export interface RepositoryBuildConfigInput {
+  /**
+   * 默认构建分支
+   */
+  defaultBranch: string;
+  /**
+   * DockerBuildArgs Docker 构建参数
+   */
+  dockerBuildArgs?: Record<string, string>;
+  /**
+   * Dockerfile 路径，空表示默认路径。仅 imageBuildMode=repositoryDockerfile 时有效
+   */
+  dockerfile?: string;
+  /**
+   * ImageBuildMode 镜像构建方式：repositoryDockerfile 表示使用仓库 Dockerfile，platform 表示平台通用构建
+   */
+  imageBuildMode?: "platform" | "repositoryDockerfile";
+  /**
+   * 仓库密码，仅 bare_git 代码源使用，账号不变时不传则沿用已保存的
+   */
+  password?: string;
+  /**
+   * PlatformBuildConfig 平台通用构建配置，仅 imageBuildMode=platform 时有效；Dockerfile 是流水线内部中间产物
+   */
+  platformBuildConfig?: PlatformBuildConfigInput;
+  /**
+   * 代码库别名，仅 bkci_git 代码源使用
+   */
+  repoAlias?: string;
+  /**
+   * 代码仓库地址
+   */
+  repoURL: string;
+  /**
+   * 构建目录，空表示仓库根目录；非空时必须是仓库内相对路径，不能以 / 开头，也不能包含 .. 路径段
+   */
+  sourceDir?: string;
+  /**
+   * 代码源名称，取值见 code-repositories/source-providers 接口
+   */
+  type: string;
+  /**
+   * 仓库账号，仅 bare_git 代码源使用，公开仓库不填
+   */
+  username?: string;
+}
+
+export interface ImageBuildConfigInput {
+  /**
+   * 镜像名称，不包含 Tag
+   */
+  name: string;
+  /**
+   * 镜像仓库密码
+   */
+  password?: string;
+  /**
+   * 镜像仓库用户名
+   */
+  username?: string;
+}
+
+export interface PipelineBuildConfigInput {
+  /**
+   * 流水线额外参数
+   */
+  params?: Record<string, string>;
+  /**
+   * 蓝盾流水线 ID
+   */
+  pipelineID: string;
 }
