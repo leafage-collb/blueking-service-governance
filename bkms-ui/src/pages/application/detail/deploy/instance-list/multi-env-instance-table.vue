@@ -63,6 +63,7 @@
         :key="envName"
         :ref="el => setEnvTableRef(envName, el)"
         :data="isEnvRequestable(envName) ? undefined : []"
+        :deploy-status="getEnvDeployStatus(envName)"
         :env-display-name="getEnvDisplayName(envName)"
         :env-kind="getEnvKind(envName)"
         :env-name="envName"
@@ -115,8 +116,10 @@
     MonitorInstanceGroup,
   } from './types';
   import type { EnvOutputObj } from '~/@types/env';
+  import type { AppDeployedEnvOutputObj } from '~/@types/v1/app';
 
   const props = defineProps<{
+    deployStatuses: AppDeployedEnvOutputObj[];
     /** 允许发起数据请求的环境名称列表 */
     requestableEnvNames: string[];
   }>();
@@ -135,6 +138,11 @@
   const isLoading = ref(false);
   /** 环境名称到 InstanceTable 实例的映射 */
   const envTableRefs = ref<Map<string, InstanceTableExpose>>(new Map());
+
+  function getEnvDeployStatus(envName: string): string {
+    // 实例表格展示默认泳道，不能被同环境下其他泳道的状态覆盖。
+    return props.deployStatuses.find(item => item.name === envName && !item.trafficLaneName)?.deployStatus || '';
+  }
 
   // 获取环境展示名称，优先使用环境中心返回的 displayName。
   function getEnvDisplayName(envName: string): string {
