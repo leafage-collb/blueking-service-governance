@@ -7,6 +7,7 @@ export {}
 /* prettier-ignore */
 declare module 'vue' {
   export interface GlobalComponents {
+    AiAssistant: typeof import('./components/ai-assistant.vue')['default']
     ApplyPerm: typeof import('./components/apply-perm.vue')['default']
     BkmsContent: typeof import('./components/bkms-content.vue')['default']
     BkmsException: typeof import('./components/bkms-exception.vue')['default']

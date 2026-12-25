@@ -69,7 +69,7 @@ const apiPrefix = import.meta.env.BK_API_PREFIX;
 | `BK_POLARIS_URL`            | 北极星项目地址                     | `index.html`                 |
 | `BK_DOC_URL`                | 文档地址                           | `index.html`                 |
 | `BK_IAM_URL`                | 权限中心地址                       | `pages/app/403.vue`          |
-| `BK_API_URL_TMPL`           | 蓝鲸 API 网关模板 `{api_name}`     | `vite.config.mts` proxy      |
+| `BK_API_URL_TMPL`           | 蓝鲸 API 网关模板 `{api_name}`；AI 小鲸助手地址由此拼接，模板为空或不含占位符时关闭 | `vite.config.mts` proxy、`common/ai-agent.ts` |
 | `BK_REPO_URL`               | 代码库数据源地址                   | `vite.config.mts` proxy      |
 | `BK_GOLANG_PROXY_URL`       | Go 代理地址                        | 运行时                       |
 

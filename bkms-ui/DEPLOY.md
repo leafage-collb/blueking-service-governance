@@ -52,9 +52,11 @@
 | `BK_POLARIS_URL` | 北极星项目地址 |
 | `BK_DOC_URL` | 文档地址 |
 | `BK_IAM_URL` | 权限中心地址 |
-| `BK_API_URL_TMPL` | 蓝鲸 API 网关模板 |
+| `BK_API_URL_TMPL` | 蓝鲸 API 网关模板；AI 小鲸助手地址由此拼接，模板为空时关闭 |
 | `BK_REPO_URL` | 代码库数据源地址 |
 | `BK_GOLANG_PROXY_URL` | Go 代理地址 |
+
+AI 小鲸助手使用 `BK_API_URL_TMPL` 拼接 Agent API 基地址：将 `{api_name}` 替换为 `bp-ai-bkms`，再拼接 `/prod/bk_plugin/plugin_api/`。模板为空、仍是运行时占位符，或不含 `{api_name}` 时关闭助手。Agent 需支持当前用户的登录凭据，并按已认证的用户和租户校验会话与分享链接的访问权限。跨域部署时，Agent 需允许服务治理页面来源、携带凭据的请求，以及 `Content-Type` 和 `X-Bk-Tenant-Id` 请求头。历史会话入口需要 Agent 的 `agent/info/` 返回 `conversation_settings.enable_chat_session: true`。清空 `BK_API_URL_TMPL` 并重建容器可停用助手。
 
 ### 2.3 添加新的运行时变量
 

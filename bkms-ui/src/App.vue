@@ -91,17 +91,25 @@
       <RouterView :key="spaceStore.routeViewKey" />
     </Navigation>
   </div>
+  <!-- AI 小鲸助手 -->
+  <AiAssistant
+    v-if="showAiAssistant"
+    :key="aiAssistantIdentity"
+    :tenant-id="userStore.tenantId"
+    :url="aiAgentUrl"
+  />
   <!-- 权限弹窗 -->
   <ApplyPerm ref="applyPermRef" />
 </template>
 
 <script setup lang="ts">
-  import { computed, onBeforeMount, ref, watch } from 'vue';
+  import { computed, defineAsyncComponent, onBeforeMount, ref, watch } from 'vue';
 
   import NoticeComponent from '@blueking/notice-component';
   import { Divider, Navigation } from 'bkui-vue';
   import { useI18n } from 'vue-i18n';
   import { useRoute, useRouter } from 'vue-router';
+  import { getAiAgentUrl } from '~/common/ai-agent';
   import { getNoticeApiUrl, getNoticeRequestHeaders } from '~/common/bk-notice';
   import ApplyPerm from '~/components/apply-perm.vue';
   import { useEventBus } from '~/composables/use-event-bus';
@@ -116,6 +124,8 @@
   import { useSpaceStore } from './stores/space';
 
   import '@blueking/notice-component/dist/style.css';
+
+  const AiAssistant = defineAsyncComponent(() => import('~/components/ai-assistant.vue'));
 
   const { t } = useI18n();
   const { isEnglish } = useLanguage();
@@ -149,15 +159,19 @@
   // iframe 首次加载时 route.name 尚未 resolve，先按 router history 的同步位置判断，避免全局 header 一闪而过。
   // 用 history.location 而非 window.location.hash：SSR/memory history 下同样可用，语义也跟路由一致。
   const isDesignerFrameLocation = () => /^\/__designer-frame(?:[/?]|$)/.test(router.options.history.location);
-  const isDesignerFrame = computed(() => isDesignerFrameLocation() || route?.name === 'designerFrame');
-  // 首页、平台管理和设计工具不展示空间选择器及空间导航
-  const isGlobalRoute = computed(
-    () =>
-      route?.name === 'home' ||
-      route?.name === 'spaceList' ||
-      route?.name === 'designer' ||
-      route.meta.menuId === 'PLATFORM',
+  const isDesignerFrame = computed(() => route.name === 'designerFrame' || isDesignerFrameLocation());
+  const isGlobalBusinessRoute = computed(
+    () => route.name === 'home' || route.name === 'spaceList' || route.meta.menuId === 'PLATFORM',
   );
+  // 首页、空间列表、平台管理和设计工具不展示空间选择器及空间导航
+  const isGlobalRoute = computed(() => isGlobalBusinessRoute.value || route.name === 'designer');
+
+  const aiAgentUrl = getAiAgentUrl();
+  const showAiAssistant = computed(
+    () => !!aiAgentUrl && !isDesignerFrame.value && (isGlobalBusinessRoute.value || !!route.params.space),
+  );
+  // 跨空间共用对话，切换用户或租户时重建助手以清理上一身份的会话状态。
+  const aiAssistantIdentity = computed(() => JSON.stringify([userStore.tenantId, userStore.userInfo.user_id]));
 
   // 一级导航列表
   const navList = getNavList();

@@ -51,7 +51,7 @@ env:
   BK_DOC_URL: ""
   # 权限中心地址
   BK_IAM_URL: ""
-  # 蓝鲸 API 网关模板
+  # 蓝鲸 API 网关模板；AI 小鲸助手地址由此拼接，模板为空时关闭助手
   BK_API_URL_TMPL: ""
   # 代码库数据源地址
   BK_REPO_URL: ""

@@ -1,0 +1,367 @@
+diff --git a/dist/containers/types.d.ts b/dist/containers/types.d.ts
+index 2363eb3..bed504f 100644
+--- a/dist/containers/types.d.ts
++++ b/dist/containers/types.d.ts
+@@ -98,6 +98,8 @@ export interface SidePanelGeometryHooks {
+  * useDraggable 配置选项
+  */
+ export interface UseDraggableOptions {
++    /** 返回随视口更新的默认位置及大小 */
++    getDefaultBounds?: () => PositionAndSize;
+     /** 压缩状态下的高度 */
+     compressedHeight?: number;
+     /** 压缩状态下的边距 */
+diff --git a/dist/containers/use-draggable.d.ts b/dist/containers/use-draggable.d.ts
+index d5bed0c..872e440 100644
+--- a/dist/containers/use-draggable.d.ts
++++ b/dist/containers/use-draggable.d.ts
+@@ -12,6 +12,7 @@ export declare function useDraggable(options?: UseDraggableOptions, callbacks?:
+     onDragging?: (position: PositionAndSize) => void;
+     onDragStop?: (position: PositionAndSize) => void;
+     onResizeStop?: (position: PositionAndSize) => void;
++    onViewportResize?: (position: PositionAndSize) => void;
+     onResizing?: (position: PositionAndSize) => void;
+ }): UseDraggableReturn;
+ //# sourceMappingURL=use-draggable.d.ts.map
+\ No newline at end of file
+diff --git a/dist/manager/business/types.d.ts b/dist/manager/business/types.d.ts
+index 1d22069..5702556 100644
+--- a/dist/manager/business/types.d.ts
++++ b/dist/manager/business/types.d.ts
+@@ -70,6 +70,8 @@ export interface SendMessageOptions {
+  * 会话业务管理器配置
+  */
+ export interface SessionBusinessConfig {
++    /** 创建会话时使用的默认名称 */
++    defaultSessionName?: string;
+     /** 是否自动切换到初始会话 */
+     autoSwitchToInitialSession?: boolean;
+     /** 是否始终创建新会话（初始化时不判断最近会话是否有内容，直接新建） */
+diff --git a/dist/types.d.ts b/dist/types.d.ts
+index 7a66b96..e57eaa5 100644
+--- a/dist/types.d.ts
++++ b/dist/types.d.ts
+@@ -179,6 +179,8 @@ export interface AIBluekingProps {
+     defaultLeft?: number;
+     /** 是否默认最小化 */
+     defaultMinimize?: boolean;
++    /** 创建会话时使用的默认名称 */
++    defaultSessionName?: string;
+     /** 默认顶部位置 */
+     defaultTop?: number;
+     /** 默认宽度 */
+diff --git a/dist/vue3/index.es.min.js b/dist/vue3/index.es.min.js
+index f7f33ac..8f2f268 100644
+--- a/dist/vue3/index.es.min.js
++++ b/dist/vue3/index.es.min.js
+@@ -2107,6 +2107,7 @@ var wt = (e) => {
+ 	let t = e ? Ut(e) : null, n = Ut(zt);
+ 	return !t || !n ? !0 : Wt(t, n) >= 0;
+ }, Kt = 20, qt = (e) => {
++	let sessionSelection = 0, pendingSwitch = null;
+ 	let t = E([]), n = E(null), i = E(0), a = E(0), o = E(0), s = E(!1), c = E(!1), l = E(!1), u = E(!1), d = E(!1), f = E(!1), p = E(!1), m = E(!1), h = r(() => i.value > 0 && i.value < a.value), g = (e) => {
+ 		if (t.value = t.value.map((t) => t.sessionCode === e.sessionCode ? {
+ 			...t,
+@@ -2144,15 +2145,45 @@ var wt = (e) => {
+ 				l.value = !1;
+ 			}
+ 		}
+-	}, y = async (r, i) => {
++	}, y = async (sessionCode, options) => {
++		pendingSwitch?.abort();
++		const controller = new AbortController();
++		pendingSwitch = controller;
++		sessionSelection += 1;
+ 		e.agent?.abortChat();
+-		let a = i?.loadMessages !== !1, o = t.value.find((e) => e.sessionCode === r);
+-		!a && o ? n.value = o : await b(r), a ? (await e.message?.getMessages(r), e.agent?.resumeStreamingChat(r), e.agent?.pollResumeSession(r)) : e.message && (e.message.list.value = []);
+-	}, b = (t) => (s.value = !0, e.http?.session.getSession(t).then((e) => {
+-		n.value = e;
+-	}).finally(() => {
+-		s.value = !1;
+-	})), x = async (n, r) => {
++		s.value = true;
++		const loadMessages = options?.loadMessages !== false;
++		const cached = t.value.find((session) => session.sessionCode === sessionCode);
++		try {
++			// Publish the session and its messages together after the latest selection finishes.
++			const [session, messages] = await Promise.all([
++				!loadMessages && cached ? cached : e.http.session.getSession(sessionCode, { controller }),
++				loadMessages ? e.http.message.getMessages(sessionCode, undefined, { controller }) : []
++			]);
++			if (pendingSwitch !== controller) return;
++			n.value = session;
++			e.message.list.value = messages;
++			if (loadMessages) {
++				e.agent?.resumeStreamingChat(sessionCode);
++				e.agent?.pollResumeSession(sessionCode);
++			}
++		} catch (error) {
++			if (pendingSwitch === controller) throw error;
++		} finally {
++			if (pendingSwitch === controller) {
++				pendingSwitch = null;
++				s.value = false;
++			}
++		}
++	}, b = (sessionCode) => {
++		const selection = sessionSelection;
++		s.value = true;
++		return e.http?.session.getSession(sessionCode).then((session) => {
++			if (selection === sessionSelection && !pendingSwitch) n.value = session;
++		}).finally(() => {
++			if (selection === sessionSelection && !pendingSwitch) s.value = false;
++		});
++	}, x = async (n, r) => {
+ 		u.value = !0;
+ 		try {
+ 			let i = await e.http?.session.plusSession(n);
+@@ -2230,6 +2261,9 @@ var wt = (e) => {
+ 		getPvFileDownloadUrl: (t, n, r) => e.http?.session.getPvFileDownloadUrl(t, n, r),
+ 		deletePvFile: (t, n) => e.http?.session.deletePvFile(t, n),
+ 		reset: () => {
++			sessionSelection += 1;
++			pendingSwitch?.abort();
++			pendingSwitch = null;
+ 			t.value = [], n.value = null, i.value = 0, a.value = 0, o.value = 0, s.value = !1, c.value = !1, l.value = !1, u.value = !1, d.value = !1, f.value = !1, p.value = !1, m.value = !1;
+ 		}
+ 	};
+@@ -2396,8 +2430,7 @@ var sn = (e) => {
+ }, ln = (e) => e.endsWith("/") ? e : `${e}/`, un = (e) => {
+ 	if (!e) return e;
+ 	try {
+-		let t = new URL(e, window.location.origin);
+-		return t.protocol = window.location.protocol, ln(t.toString());
++		return ln(new URL(e, window.location.origin).toString());
+ 	} catch (t) {
+ 		return console.warn("Failed to normalize URL:", t), ln(e);
+ 	}
+@@ -2736,7 +2769,9 @@ var bn = { class: "history-group" }, xn = { class: "history-group-title" }, Sn =
+ 			});
+ 			return Object.values(e).filter((e) => e.sessionList.length > 0);
+ 		}), _ = (e) => p.value === e, v = (e) => {
+-			_(e.sessionCode) || (l("session-switch", e.sessionCode), l("close"));
++			if (_(e.sessionCode) && !c.sessionBusinessManager.isCurrentLoading.value) return;
++			l("session-switch", e.sessionCode);
++			l("close");
+ 		}, y = (e) => {
+ 			f.value = e.sessionCode;
+ 		}, x = (e) => {
+@@ -3632,7 +3667,6 @@ var Qn = 300, $n = class extends Error {
+ 			if (r.sessionCode === t?.sessionCode ? this.isCurrentSessionEmpty(r) : this.isSessionEmpty(r)) return await this.modelSelection.persistSessionModel(await this.resolveSessionModel(e?.model), r), await this.switchSession(r.sessionCode, { loadMessages: !1 }), null;
+ 		}
+ 		return await this.createSession({
+-			name: "新会话",
+ 			sessionCode: this.generateSessionCode(),
+ 			model: e?.model
+ 		}), this.sessionModule.current.value;
+@@ -3643,7 +3677,7 @@ var Qn = 300, $n = class extends Error {
+ 	async createSession(e = {}) {
+ 		try {
+ 			let t = await this.resolveSessionModel(e.model), n = {
+-				sessionName: e.name || "新会话",
++				sessionName: e.name || this.config.defaultSessionName || "新会话",
+ 				sessionCode: e.sessionCode || `session_${Date.now()}`,
+ 				isTemporary: e.isTemporary || !1,
+ 				...t ? { model: t } : {},
+@@ -3702,13 +3736,11 @@ var Qn = 300, $n = class extends Error {
+ 			if (t.length > 0) {
+ 				let n = t[0], r = (n.sessionContentCount ?? 0) > 0, i = e?.alwaysCreateNewSession ?? this.config.alwaysCreateNewSession ?? !1;
+ 				r || i ? await this.createSession({
+-					name: "新会话",
+ 					sessionCode: this.generateSessionCode()
+ 				}) : await this.switchSession(n.sessionCode, { loadMessages: !1 });
+ 				return;
+ 			}
+ 			await this.createSession({
+-				name: "新会话",
+ 				sessionCode: this.generateSessionCode()
+ 			});
+ 		} catch (e) {
+@@ -4351,7 +4383,7 @@ function gr(e) {
+ 		effectiveUpdateTools: p,
+ 		effectiveUserMessageTools: m,
+ 		messages: h,
+-		isMessagesLoading: g,
++		isMessagesLoading: r(() => n.value?.session.isCurrentLoading.value || g.value),
+ 		isGenerating: _,
+ 		currentSession: v,
+ 		isWelcomeState: y,
+@@ -4516,6 +4548,7 @@ function Er(e) {
+ 		});
+ 	}, _ = async (e, a = {}) => {
+ 		if (!r.value || !n.value) throw Error("[ChatBot] Cannot send message: chatBusinessManager not initialized");
++		if (n.value.session.isCurrentLoading.value) return;
+ 		let o = n.value.session.current?.value?.sessionCode;
+ 		if (!o) throw Error("[ChatBot] Cannot send message: no active session");
+ 		c.value = [[]], l.value = "", t("send-message", typeof e == "string" ? e : "");
+@@ -5415,7 +5448,8 @@ function Ir(e) {
+ 	}, F = new nr(j.session, j.agent, null, {
+ 		enableChatSession: t.enableChatSession,
+ 		initialSessionCode: t.initialSessionCode,
+-		alwaysCreateNewSession: t.alwaysCreateNewSession
++		alwaysCreateNewSession: t.alwaysCreateNewSession,
++		get defaultSessionName() { return t.defaultSessionName; }
+ 	}, j.message, M), I = new rr(j.message, j.session), L = new ir(null, t.shortcuts || []), R = null, ee = () => t.loadRecentSessionOnMount ? (R ||= P().then(() => F.loadRecentSession({ skipLoadSessions: !0 })).finally(() => {
+ 		R = null;
+ 	}), R) : Promise.resolve(), B = async () => {
+@@ -6000,13 +6034,20 @@ function Kr(e = {}) {
+ //#region src/containers/use-draggable.ts
+ var qr = 3;
+ function Jr(e = {}, t) {
++	let hasCustomLayout = false;
++	const viewportRevision = E(0);
+ 	let n = e.initWidth || 400, i = e.minWidth || 400, a = e.minHeight || 400, o = e.maxWidthPercent || 40, s = e.compressedHeight || 800, c = e.compressedPadding === void 0 ? 0 : e.compressedPadding, l = E(e.defaultLeft === void 0 ? window.innerWidth - n : e.defaultLeft), u = E(e.defaultTop === void 0 ? 0 : e.defaultTop), d = E(e.defaultHeight === void 0 ? window.innerHeight - (e.defaultTop === void 0 ? 0 : e.defaultTop) : e.defaultHeight), f = E(n), p = E(u.value), m = E(l.value), h = E(f.value), g = E(d.value), v = E(Math.max(window.innerWidth * (o / 100), h.value)), y = E(!1), b = E(0), C = null, w = null, T = 0, D = 0, O = !1, k = null, A = E(!1), j = E(0), M = (e) => {
+ 		j.value = Math.max(0, e), A.value = !0;
+ 	}, N = () => {
+ 		A.value = !1, j.value = 0;
+ 	}, P = r(() => {
+-		let e = i + (A.value ? j.value : 0), t = Math.min(v.value, window.innerWidth);
+-		return t < i ? i : Math.min(e, t);
++		if (e.getDefaultBounds) {
++			const minWidth = Math.min(i, e.getDefaultBounds().width);
++			return Math.min(minWidth + (A.value ? j.value : 0), v.value, window.innerWidth);
++		}
++		const minWidth = i + (A.value ? j.value : 0);
++		const maxWidth = Math.min(v.value, window.innerWidth);
++		return maxWidth < i ? i : Math.min(minWidth, maxWidth);
+ 	}), F = (e) => Math.max(P.value, Math.min(e, v.value)), I = (e) => {
+ 		let t = window.innerWidth, n = { ...e };
+ 		return n.width > t && (n.width = t), n.x + n.width > t && (n.x = t - n.width), n.x < 0 && (n.x = 0), n;
+@@ -6018,14 +6059,20 @@ function Jr(e = {}, t) {
+ 	}), R = (e, t) => {
+ 		A.value && (k !== null && Math.abs(e - k.x) <= qr && Math.abs(t - k.width) <= qr || (C = null, O = !1));
+ 	}, ee = (e, n) => {
++		hasCustomLayout = true;
+ 		m.value = e, p.value = n, b.value = e - (window.innerWidth - h.value), R(e, h.value), t?.onDragging?.(L());
+-	}, z = (e, n, r, i) => {
++	}, handleResizing = (e, n, r, i) => {
++		hasCustomLayout = true;
+ 		m.value = e, p.value = n, h.value = F(r), g.value = i, R(e, h.value), t?.onResizing?.(L());
+ 	}, B = (e, n) => {
+ 		m.value = e, p.value = n, b.value = e - (window.innerWidth - h.value), R(e, h.value), w = A.value ? L() : null, t?.onDragStop?.(L());
+ 	}, V = (e, n, r, i) => {
+ 		m.value = e, p.value = n, h.value = F(r), g.value = i, R(e, h.value), w = A.value ? L() : null, t?.onResizeStop?.(L());
+ 	}, H = () => {
++		if (e.getDefaultBounds) {
++			viewportRevision.value += 1;
++			return;
++		}
+ 		v.value = Math.max(window.innerWidth * (o / 100), h.value), _(() => {
+ 			if (y.value) m.value = window.innerWidth - h.value - c, p.value = window.innerHeight - s - c;
+ 			else {
+@@ -6042,8 +6089,9 @@ function Jr(e = {}, t) {
+ 		})) : (p.value = window.innerHeight - s - c, m.value = l.value - c, h.value = Math.max(n, P.value), g.value = s), y.value = !y.value;
+ 	}, W = (e, t) => {
+ 		m.value = e, p.value = t, b.value = e - (window.innerWidth - h.value);
+-	}, te = (e, t) => {
+-		h.value = F(e), g.value = Math.max(a, t);
++	}, te = (width, height) => {
++		h.value = F(width);
++		g.value = e.getDefaultBounds ? Math.min(window.innerHeight, Math.max(Math.min(a, g.value), height)) : Math.max(a, height);
+ 	}, ne = (e, t, n, r) => {
+ 		W(e, t), te(n, r);
+ 	}, G = () => {
+@@ -6066,6 +6114,30 @@ function Jr(e = {}, t) {
+ 			G(), k = L();
+ 		}
+ 	};
++	if (e.getDefaultBounds) {
++		const fitBounds = (bounds) => {
++			const width = Math.min(bounds.width, window.innerWidth);
++			const height = Math.min(bounds.height, window.innerHeight);
++			return {
++				x: Math.max(0, Math.min(bounds.x, window.innerWidth - width)),
++				y: Math.max(0, Math.min(bounds.y, window.innerHeight - height)),
++				width,
++				height
++			};
++		};
++		z([viewportRevision, e.getDefaultBounds], () => {
++			const defaults = e.getDefaultBounds();
++			const next = fitBounds(hasCustomLayout || A.value || y.value ? L() : defaults);
++			if (A.value && C) C = fitBounds(hasCustomLayout ? C : defaults);
++			v.value = Math.min(window.innerWidth, Math.max(window.innerWidth * (o / 100), next.width));
++			m.value = next.x;
++			p.value = next.y;
++			h.value = next.width;
++			g.value = next.height;
++			G();
++			t?.onViewportResize?.(next);
++		}, { flush: "post" });
++	}
+ 	return S(() => {
+ 		window.addEventListener("resize", H);
+ 	}), x(() => {
+@@ -6081,7 +6153,7 @@ function Jr(e = {}, t) {
+ 		isCompressed: y,
+ 		isSidePanelExpanded: A,
+ 		handleDragging: ee,
+-		handleResizing: z,
++		handleResizing,
+ 		handleDragStop: B,
+ 		handleResizeStop: V,
+ 		toggleCompression: U,
+@@ -6168,6 +6240,7 @@ var Yr = { class: "draggable-container-content" }, Xr = /* @__PURE__ */ wn(/* @_
+ 		"compression-change"
+ 	],
+ 	setup(e, { expose: t, emit: n }) {
++		const draggableRef = E(null);
+ 		let a = e, o = n, c = E(!1), { minWidth: l, minHeight: u, maxWidth: d, top: f, left: p, width: m, height: h, isCompressed: g, isSidePanelExpanded: _, handleDragging: y, handleResizing: x, handleDragStop: S, handleResizeStop: C, toggleCompression: T, updatePosition: D, updateSize: O, updatePositionAndSize: A, expandForSidePanel: j, collapseSidePanel: M, setSidePanelWidth: N, abortSidePanelSequence: F } = Jr({
+ 			initWidth: a.defaultWidth,
+ 			minWidth: a.minWidth,
+@@ -6177,12 +6250,25 @@ var Yr = { class: "draggable-container-content" }, Xr = /* @__PURE__ */ wn(/* @_
+ 			defaultHeight: a.defaultHeight,
+ 			defaultTop: a.defaultY,
+ 			defaultLeft: a.defaultX,
+-			compressedPadding: a.compressedPadding
++			compressedPadding: a.compressedPadding,
++			getDefaultBounds: () => ({
++				x: a.defaultX ?? window.innerWidth - a.defaultWidth,
++				y: a.defaultY,
++				width: a.defaultWidth,
++				height: a.defaultHeight ?? window.innerHeight - a.defaultY
++			})
+ 		}, {
+ 			onDragStop: (e) => o("drag-stop", e),
+ 			onResizeStop: (e) => o("resize-stop", e),
+ 			onDragging: (e) => o("dragging", e),
+-			onResizing: (e) => o("resizing", e)
++			onResizing: (e) => o("resizing", e),
++			onViewportResize: ({ x, y, width, height }) => {
++				const draggable = draggableRef.value;
++				if (!draggable) return;
++				// The draggable's separate prop watchers clamp against the previous rectangle.
++				Object.assign(draggable, { left: x, top: y, width, height });
++				draggable.checkParentSize();
++			}
+ 		}), I = r(() => ({ "--draggable-max-width": typeof a.maxWidth == "number" ? `${a.maxWidth}px` : a.maxWidth ?? `${d.value}px` })), L = r(() => ({
+ 			x: p.value,
+ 			y: f.value,
+@@ -6220,7 +6306,8 @@ var Yr = { class: "draggable-container-content" }, Xr = /* @__PURE__ */ wn(/* @_
+ 			isCompressed: g,
+ 			isSidePanelExpanded: _
+ 		}), (e, t) => V((w(), i(P(Se), {
+-			ref: "draggableRef",
++			ref_key: "draggableRef",
++			ref: draggableRef,
+ 			active: a.visible,
+ 			class: v([
+ 				"draggable-container-wrapper",
+@@ -6232,7 +6319,7 @@ var Yr = { class: "draggable-container-content" }, Xr = /* @__PURE__ */ wn(/* @_
+ 			draggable: a.draggable,
+ 			h: P(h),
+ 			"max-width": P(d),
+-			"min-height": P(u),
++			"min-height": Math.min(P(u), P(h)),
+ 			"min-width": P(l),
+ 			parent: !0,
+ 			"prevent-deactivation": !0,
+@@ -6397,6 +6484,7 @@ var Yr = { class: "draggable-container-content" }, Xr = /* @__PURE__ */ wn(/* @_
+ 		defaultHeight: {},
+ 		defaultLeft: {},
+ 		defaultMinimize: { type: Boolean },
++		defaultSessionName: { type: String },
+ 		defaultTop: {},
+ 		defaultWidth: {},
+ 		minWidth: {},
