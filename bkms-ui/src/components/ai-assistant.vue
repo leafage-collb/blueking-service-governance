@@ -43,17 +43,15 @@
 <script setup lang="ts">
   import { computed, useTemplateRef } from 'vue';
 
-  import { AIBlueking } from '@blueking/ai-blueking';
+  import AIBlueking from '@blueking/ai-blueking';
   import { useWindowSize } from '@vueuse/core';
   import { useI18n } from 'vue-i18n';
-
-  import type { AIBluekingExpose } from '@blueking/ai-blueking';
 
   import '@blueking/ai-blueking/dist/vue3/style.css';
 
   const { tenantId, url } = defineProps<{ tenantId: string; url: string }>();
   const { t } = useI18n();
-  const assistantRef = useTemplateRef<AIBluekingExpose>('assistantRef');
+  const assistantRef = useTemplateRef<InstanceType<typeof AIBlueking>>('assistantRef');
   const { width: viewportWidth, height: viewportHeight } = useWindowSize();
 
   const floatingPanel = computed(() => {
@@ -87,5 +85,11 @@
   :global(.bkms-ai-assistant) {
     /* 业务全屏、弹窗和侧滑栏优先接收操作。 */
     z-index: 999;
+  }
+
+  /* 移除侧栏切换入口及其分隔线。 */
+  :global(.bkms-ai-assistant .aside-toggle),
+  :global(.bkms-ai-assistant .header-toolbar-divider) {
+    display: none;
   }
 </style>

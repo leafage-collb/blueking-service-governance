@@ -243,6 +243,10 @@ export default ({ mode }: { mode: string }) => {
       dangerouslyIgnoreUnhandledErrors: false,
       // jsdom 环境垫片（ResizeObserver / PointerEvent 等）：须在测试文件 import 组件链之前执行
       setupFiles: ['test/setup.ts'],
+      // 会话回归用例加载真实小鲸组件，让其内部 bkui-vue 导入也经过下方测试 alias。
+      server: {
+        deps: { inline: ['@blueking/ai-blueking', '@blueking/chat-x'] },
+      },
       // bkui-vue / monaco-editor 在 vitest（SSR 解析）下无法定位入口（ESM-only / exports 条件问题）；
       // bkui-vue 主入口与 lib/ 子路径（如 bkui-vue/lib/shared）alias 到真实文件，
       // monaco-editor alias 到极简 stub（测试加载链不触达其 API）。仅影响 vitest，不影响构建。

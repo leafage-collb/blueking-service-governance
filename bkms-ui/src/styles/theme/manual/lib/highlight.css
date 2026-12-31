@@ -16,12 +16,13 @@
  * to the current version of the project delivered to anyone in the future.
  */
 
-/* highlight.js：只覆盖代码块容器底/边框，语法 token 保持 @locked */
-.bkms-themed .hljs {
+/* 仅覆盖自有 Markdown / YAML 查看器；AI 助手使用独立的深色代码主题，语法 token 保持 @locked。 */
+.bkms-themed .markdown-body .hljs,
+.bkms-themed pre.hljs {
   color: var(--bkms-viz-text-body);
   background-color: var(--bkms-viz-bg-subtle);
 }
 
-.bkms-themed pre code.hljs {
+.bkms-themed .markdown-body pre code.hljs {
   border-color: var(--bkms-viz-tooltip-border);
 }

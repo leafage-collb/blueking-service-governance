@@ -35,7 +35,7 @@ const { mountAssistant } = vi.hoisted(() => ({
 const currentSession = shallowRef<null | { sessionName: string }>(null);
 
 vi.mock('@blueking/ai-blueking', () => ({
-  AIBlueking: defineComponent({
+  default: defineComponent({
     props: {
       alwaysCreateNewSession: Boolean,
       defaultHeight: { type: Number, required: true },

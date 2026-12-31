@@ -51,10 +51,42 @@ index 7a66b96..e57eaa5 100644
      defaultTop?: number;
      /** 默认宽度 */
 diff --git a/dist/vue3/index.es.min.js b/dist/vue3/index.es.min.js
-index f7f33ac..8f2f268 100644
+index f7f33ac..5535c5c 100644
 --- a/dist/vue3/index.es.min.js
 +++ b/dist/vue3/index.es.min.js
-@@ -2107,6 +2107,7 @@ var wt = (e) => {
+@@ -714,10 +714,18 @@ var Ce = "data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAGAAAABgCAYAAAGVn0euAAAA
+ 			...e
+ 		};
+ 	}
++}, isValidSessionName = (name) => {
++	if (typeof name !== "string" || !name.trim() || /^\s*\{\s*"error"\s*:/.test(name)) return false;
++	try {
++		const value = JSON.parse(name);
++		return !value || typeof value !== "object" || !("error" in value);
++	} catch {
++		return true;
++	}
+ }, Je = (e) => ({
+ 	sessionCode: e.session_code,
+ 	sessionContentCount: e.session_content_count,
+-	sessionName: e.session_name,
++	sessionName: isValidSessionName(e.session_name) ? e.session_name : "新会话",
+ 	isTemporary: e.is_temporary,
+ 	model: e.model,
+ 	reasoningEffort: e.reasoning_effort ?? null,
+@@ -2022,7 +2030,10 @@ var wt = (e) => {
+ 	getSession: (t, n) => e.get(`session/${t}/`, void 0, n).then((e) => Je(e)),
+ 	postSessionFeedback: (t, n) => e.post("session_feedback/", Ze(t), n).then((e) => Qe(e)),
+ 	getSessionFeedbackReasons: (t, n) => e.get("session_feedback/reasons/", { rate: t }, n),
+-	renameSession: (t, n) => e.post(`session/${t}/ai_rename/`, void 0, n).then((e) => Je(e)),
++	renameSession: (t, n) => e.post(`session/${t}/ai_rename/`, void 0, n).then((e) => {
++		if (!isValidSessionName(e?.session_name)) throw Error("Invalid generated session name");
++		return Je(e);
++	}),
+ 	uploadFile: (t, n, r) => {
+ 		let i = Nt(n), a = encodeURIComponent(i), o = ut(r?.headers) ?? {};
+ 		return n.arrayBuffer().then((n) => e.post(`session/${t}/upload/${a}/`, n, {
+@@ -2107,6 +2118,7 @@ var wt = (e) => {
  	let t = e ? Ut(e) : null, n = Ut(zt);
  	return !t || !n ? !0 : Wt(t, n) >= 0;
  }, Kt = 20, qt = (e) => {
@@ -62,7 +94,7 @@ index f7f33ac..8f2f268 100644
  	let t = E([]), n = E(null), i = E(0), a = E(0), o = E(0), s = E(!1), c = E(!1), l = E(!1), u = E(!1), d = E(!1), f = E(!1), p = E(!1), m = E(!1), h = r(() => i.value > 0 && i.value < a.value), g = (e) => {
  		if (t.value = t.value.map((t) => t.sessionCode === e.sessionCode ? {
  			...t,
-@@ -2144,15 +2145,45 @@ var wt = (e) => {
+@@ -2144,15 +2156,45 @@ var wt = (e) => {
  				l.value = !1;
  			}
  		}
@@ -116,7 +148,7 @@ index f7f33ac..8f2f268 100644
  		u.value = !0;
  		try {
  			let i = await e.http?.session.plusSession(n);
-@@ -2230,6 +2261,9 @@ var wt = (e) => {
+@@ -2230,6 +2272,9 @@ var wt = (e) => {
  		getPvFileDownloadUrl: (t, n, r) => e.http?.session.getPvFileDownloadUrl(t, n, r),
  		deletePvFile: (t, n) => e.http?.session.deletePvFile(t, n),
  		reset: () => {
@@ -126,7 +158,7 @@ index f7f33ac..8f2f268 100644
  			t.value = [], n.value = null, i.value = 0, a.value = 0, o.value = 0, s.value = !1, c.value = !1, l.value = !1, u.value = !1, d.value = !1, f.value = !1, p.value = !1, m.value = !1;
  		}
  	};
-@@ -2396,8 +2430,7 @@ var sn = (e) => {
+@@ -2396,8 +2441,7 @@ var sn = (e) => {
  }, ln = (e) => e.endsWith("/") ? e : `${e}/`, un = (e) => {
  	if (!e) return e;
  	try {
@@ -136,7 +168,7 @@ index f7f33ac..8f2f268 100644
  	} catch (t) {
  		return console.warn("Failed to normalize URL:", t), ln(e);
  	}
-@@ -2736,7 +2769,9 @@ var bn = { class: "history-group" }, xn = { class: "history-group-title" }, Sn =
+@@ -2736,7 +2780,9 @@ var bn = { class: "history-group" }, xn = { class: "history-group-title" }, Sn =
  			});
  			return Object.values(e).filter((e) => e.sessionList.length > 0);
  		}), _ = (e) => p.value === e, v = (e) => {
@@ -147,7 +179,7 @@ index f7f33ac..8f2f268 100644
  		}, y = (e) => {
  			f.value = e.sessionCode;
  		}, x = (e) => {
-@@ -3632,7 +3667,6 @@ var Qn = 300, $n = class extends Error {
+@@ -3632,7 +3678,6 @@ var Qn = 300, $n = class extends Error {
  			if (r.sessionCode === t?.sessionCode ? this.isCurrentSessionEmpty(r) : this.isSessionEmpty(r)) return await this.modelSelection.persistSessionModel(await this.resolveSessionModel(e?.model), r), await this.switchSession(r.sessionCode, { loadMessages: !1 }), null;
  		}
  		return await this.createSession({
@@ -155,7 +187,7 @@ index f7f33ac..8f2f268 100644
  			sessionCode: this.generateSessionCode(),
  			model: e?.model
  		}), this.sessionModule.current.value;
-@@ -3643,7 +3677,7 @@ var Qn = 300, $n = class extends Error {
+@@ -3643,7 +3688,7 @@ var Qn = 300, $n = class extends Error {
  	async createSession(e = {}) {
  		try {
  			let t = await this.resolveSessionModel(e.model), n = {
@@ -164,7 +196,7 @@ index f7f33ac..8f2f268 100644
  				sessionCode: e.sessionCode || `session_${Date.now()}`,
  				isTemporary: e.isTemporary || !1,
  				...t ? { model: t } : {},
-@@ -3702,13 +3736,11 @@ var Qn = 300, $n = class extends Error {
+@@ -3702,13 +3747,11 @@ var Qn = 300, $n = class extends Error {
  			if (t.length > 0) {
  				let n = t[0], r = (n.sessionContentCount ?? 0) > 0, i = e?.alwaysCreateNewSession ?? this.config.alwaysCreateNewSession ?? !1;
  				r || i ? await this.createSession({
@@ -178,7 +210,7 @@ index f7f33ac..8f2f268 100644
  				sessionCode: this.generateSessionCode()
  			});
  		} catch (e) {
-@@ -4351,7 +4383,7 @@ function gr(e) {
+@@ -4351,7 +4394,7 @@ function gr(e) {
  		effectiveUpdateTools: p,
  		effectiveUserMessageTools: m,
  		messages: h,
@@ -187,7 +219,7 @@ index f7f33ac..8f2f268 100644
  		isGenerating: _,
  		currentSession: v,
  		isWelcomeState: y,
-@@ -4516,6 +4548,7 @@ function Er(e) {
+@@ -4516,6 +4559,7 @@ function Er(e) {
  		});
  	}, _ = async (e, a = {}) => {
  		if (!r.value || !n.value) throw Error("[ChatBot] Cannot send message: chatBusinessManager not initialized");
@@ -195,7 +227,7 @@ index f7f33ac..8f2f268 100644
  		let o = n.value.session.current?.value?.sessionCode;
  		if (!o) throw Error("[ChatBot] Cannot send message: no active session");
  		c.value = [[]], l.value = "", t("send-message", typeof e == "string" ? e : "");
-@@ -5415,7 +5448,8 @@ function Ir(e) {
+@@ -5415,7 +5459,8 @@ function Ir(e) {
  	}, F = new nr(j.session, j.agent, null, {
  		enableChatSession: t.enableChatSession,
  		initialSessionCode: t.initialSessionCode,
@@ -205,7 +237,7 @@ index f7f33ac..8f2f268 100644
  	}, j.message, M), I = new rr(j.message, j.session), L = new ir(null, t.shortcuts || []), R = null, ee = () => t.loadRecentSessionOnMount ? (R ||= P().then(() => F.loadRecentSession({ skipLoadSessions: !0 })).finally(() => {
  		R = null;
  	}), R) : Promise.resolve(), B = async () => {
-@@ -6000,13 +6034,20 @@ function Kr(e = {}) {
+@@ -6000,13 +6045,20 @@ function Kr(e = {}) {
  //#region src/containers/use-draggable.ts
  var qr = 3;
  function Jr(e = {}, t) {
@@ -228,7 +260,7 @@ index f7f33ac..8f2f268 100644
  	}), F = (e) => Math.max(P.value, Math.min(e, v.value)), I = (e) => {
  		let t = window.innerWidth, n = { ...e };
  		return n.width > t && (n.width = t), n.x + n.width > t && (n.x = t - n.width), n.x < 0 && (n.x = 0), n;
-@@ -6018,14 +6059,20 @@ function Jr(e = {}, t) {
+@@ -6018,14 +6070,20 @@ function Jr(e = {}, t) {
  	}), R = (e, t) => {
  		A.value && (k !== null && Math.abs(e - k.x) <= qr && Math.abs(t - k.width) <= qr || (C = null, O = !1));
  	}, ee = (e, n) => {
@@ -250,7 +282,7 @@ index f7f33ac..8f2f268 100644
  		v.value = Math.max(window.innerWidth * (o / 100), h.value), _(() => {
  			if (y.value) m.value = window.innerWidth - h.value - c, p.value = window.innerHeight - s - c;
  			else {
-@@ -6042,8 +6089,9 @@ function Jr(e = {}, t) {
+@@ -6042,8 +6100,9 @@ function Jr(e = {}, t) {
  		})) : (p.value = window.innerHeight - s - c, m.value = l.value - c, h.value = Math.max(n, P.value), g.value = s), y.value = !y.value;
  	}, W = (e, t) => {
  		m.value = e, p.value = t, b.value = e - (window.innerWidth - h.value);
@@ -262,7 +294,7 @@ index f7f33ac..8f2f268 100644
  	}, ne = (e, t, n, r) => {
  		W(e, t), te(n, r);
  	}, G = () => {
-@@ -6066,6 +6114,30 @@ function Jr(e = {}, t) {
+@@ -6066,6 +6125,30 @@ function Jr(e = {}, t) {
  			G(), k = L();
  		}
  	};
@@ -293,7 +325,7 @@ index f7f33ac..8f2f268 100644
  	return S(() => {
  		window.addEventListener("resize", H);
  	}), x(() => {
-@@ -6081,7 +6153,7 @@ function Jr(e = {}, t) {
+@@ -6081,7 +6164,7 @@ function Jr(e = {}, t) {
  		isCompressed: y,
  		isSidePanelExpanded: A,
  		handleDragging: ee,
@@ -302,7 +334,7 @@ index f7f33ac..8f2f268 100644
  		handleDragStop: B,
  		handleResizeStop: V,
  		toggleCompression: U,
-@@ -6168,6 +6240,7 @@ var Yr = { class: "draggable-container-content" }, Xr = /* @__PURE__ */ wn(/* @_
+@@ -6168,6 +6251,7 @@ var Yr = { class: "draggable-container-content" }, Xr = /* @__PURE__ */ wn(/* @_
  		"compression-change"
  	],
  	setup(e, { expose: t, emit: n }) {
@@ -310,7 +342,7 @@ index f7f33ac..8f2f268 100644
  		let a = e, o = n, c = E(!1), { minWidth: l, minHeight: u, maxWidth: d, top: f, left: p, width: m, height: h, isCompressed: g, isSidePanelExpanded: _, handleDragging: y, handleResizing: x, handleDragStop: S, handleResizeStop: C, toggleCompression: T, updatePosition: D, updateSize: O, updatePositionAndSize: A, expandForSidePanel: j, collapseSidePanel: M, setSidePanelWidth: N, abortSidePanelSequence: F } = Jr({
  			initWidth: a.defaultWidth,
  			minWidth: a.minWidth,
-@@ -6177,12 +6250,25 @@ var Yr = { class: "draggable-container-content" }, Xr = /* @__PURE__ */ wn(/* @_
+@@ -6177,12 +6261,25 @@ var Yr = { class: "draggable-container-content" }, Xr = /* @__PURE__ */ wn(/* @_
  			defaultHeight: a.defaultHeight,
  			defaultTop: a.defaultY,
  			defaultLeft: a.defaultX,
@@ -338,7 +370,7 @@ index f7f33ac..8f2f268 100644
  		}), I = r(() => ({ "--draggable-max-width": typeof a.maxWidth == "number" ? `${a.maxWidth}px` : a.maxWidth ?? `${d.value}px` })), L = r(() => ({
  			x: p.value,
  			y: f.value,
-@@ -6220,7 +6306,8 @@ var Yr = { class: "draggable-container-content" }, Xr = /* @__PURE__ */ wn(/* @_
+@@ -6220,7 +6317,8 @@ var Yr = { class: "draggable-container-content" }, Xr = /* @__PURE__ */ wn(/* @_
  			isCompressed: g,
  			isSidePanelExpanded: _
  		}), (e, t) => V((w(), i(P(Se), {
@@ -348,7 +380,7 @@ index f7f33ac..8f2f268 100644
  			active: a.visible,
  			class: v([
  				"draggable-container-wrapper",
-@@ -6232,7 +6319,7 @@ var Yr = { class: "draggable-container-content" }, Xr = /* @__PURE__ */ wn(/* @_
+@@ -6232,7 +6330,7 @@ var Yr = { class: "draggable-container-content" }, Xr = /* @__PURE__ */ wn(/* @_
  			draggable: a.draggable,
  			h: P(h),
  			"max-width": P(d),
@@ -357,7 +389,7 @@ index f7f33ac..8f2f268 100644
  			"min-width": P(l),
  			parent: !0,
  			"prevent-deactivation": !0,
-@@ -6397,6 +6484,7 @@ var Yr = { class: "draggable-container-content" }, Xr = /* @__PURE__ */ wn(/* @_
+@@ -6397,6 +6495,7 @@ var Yr = { class: "draggable-container-content" }, Xr = /* @__PURE__ */ wn(/* @_
  		defaultHeight: {},
  		defaultLeft: {},
  		defaultMinimize: { type: Boolean },
